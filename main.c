@@ -1,6 +1,7 @@
 #include <kernel.h>
 #include <sifrpc.h>
 #include <loadfile.h>
+#include <debug.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +21,7 @@ extern unsigned int size_smap_irx;
 static int load_irx_from_mem(const char *name, void *buf, int size) {
     int ret = SifExecModuleBuffer(buf, size, 0, NULL, NULL);
     if (ret < 0) {
-        printf("Failed to load IRX %s: %d\n", name, ret);
+        scr_printf("Failed to load IRX %s: %d\n", name, ret);
         return -1;
     }
     return 0;
@@ -44,13 +45,13 @@ static int init_network(void) {
 static int init_wolfssl(void) {
     int ret = wolfSSL_Init();
     if (ret != WOLFSSL_SUCCESS) {
-        printf("wolfSSL_Init failed: %d\n", ret);
+        scr_printf("wolfSSL_Init failed: %d\n", ret);
         return -1;
     }
 
     WOLFSSL_CTX *ctx = wolfSSL_CTX_new(wolfTLSv1_2_client_method());
     if (ctx == NULL) {
-        printf("wolfSSL_CTX_new failed\n");
+        scr_printf("wolfSSL_CTX_new failed\n");
         wolfSSL_Cleanup();
         return -1;
     }
@@ -69,7 +70,7 @@ int main(int argc, char *argv[]) {
     (void)argv;
 
     SifInitRpc(0);
-    initScrPrintf();
+    init_scr();
 
     scr_printf("Starting PS2 network + wolfSSL test...\n");
 
